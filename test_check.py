@@ -72,6 +72,13 @@ class Artwork(unittest.TestCase):
             for p in ('/none.csv', '/latin.csv', ''):
                 r = subprocess.run([sys.executable, C.__file__, d + p], capture_output=True, text=True)
                 self.assertEqual((r.returncode, 'Traceback' in r.stderr), (2, False), p)
+    def test_list_with_contradicting_columns(self):
+        self.art(B, link(B), name='a.png')
+        for text in (f'sku,gtin,gtin,file\n1,{A},{B},a.png\n', f'sku,gtin,file,file\n1,{B},x.png,a.png\n', f'sku,gtin,file\n1,{B},a.png,extra\n', f'sku,gtin,file\n1,{B}\n'):
+            p = self.t.name + '/dup.csv'
+            with open(p, 'w') as f: f.write(text)
+            r = subprocess.run([sys.executable, C.__file__, p], capture_output=True, text=True)
+            self.assertEqual((r.returncode, 'Traceback' in r.stderr, r.stdout), (2, False, ''), text)
     def test_old_key(self): self.t_(A, A, ['https://example.com/gtin/' + A.zfill(14)], ['alphabetic_key_removed_from_standard'])
 
     def test_check_digit(self):

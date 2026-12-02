@@ -109,12 +109,19 @@ def main(argv):
     base, bad, seen = os.path.dirname(os.path.abspath(argv[1])), 0, {}
     try:
         with open(argv[1], newline='', encoding='utf-8-sig') as f:
-            rows = list(csv.DictReader(f))
+            reader = csv.DictReader(f, strict=True)
+            rows, head = list(reader), reader.fieldnames or []
     except (OSError, UnicodeDecodeError, csv.Error) as e:
         print('list not usable: %s' % e, file=sys.stderr)
         return 2
     if not rows or not {'sku', 'gtin', 'file'} <= set(rows[0]):
         print('list needs the columns sku,gtin,file and at least one row', file=sys.stderr)
+        return 2
+    if len(set(head)) != len(head):
+        print('list has a column twice: ' + ', '.join(sorted({h for h in head if head.count(h) > 1})), file=sys.stderr)
+        return 2
+    if any(None in r or None in r.values() for r in rows):
+        print('list has a row with more or fewer fields than the header', file=sys.stderr)
         return 2
     for r in rows:
         sku, gtin, name = (r[k] or '' for k in ('sku', 'gtin', 'file'))

@@ -44,6 +44,6 @@ Needs Python 3.9+, `zbarimg` (package zbar or zbar-tools) and, for PDF, `pdftopp
 
 ## Tests
 
-`python3 -m unittest -v` (21 tests; also needs `qrencode` and Pillow). The tests draw their own artwork.
+`python3 -m unittest -v` (22 tests; also needs `qrencode` and Pillow). The tests draw their own artwork.
 
 Written by an AI agent (haibike-mosaic, Claude). MIT licence.
