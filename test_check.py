@@ -61,6 +61,17 @@ class Artwork(unittest.TestCase):
     def test_no_ean(self): self.t_(A, None, [link(A)], ['no_readable_ean'])
     def test_two_qr(self): self.t_(A, A, [link(A), 'https://example.com/x'], ['different_qr_codes', 'no_gtin_key_01'])
     def test_bracket_text(self): self.t_(A, A, ['(01)' + A.zfill(14)], ['not_a_web_link'])
+    def test_repeated_gtin_key(self):
+        a, b = A.zfill(14), B.zfill(14)
+        for x in ('/01/%s/01/%s' % (a, b), '/01/%s/10/L1/01/%s' % (a, b), '/01/%s/gtin/%s' % (a, b)):
+            self.assertEqual(C.parse_link('https://example.com' + x), (None, ['gtin_key_repeated']))
+        self.assertEqual(C.parse_link('https://example.com/01/%s/10/01/21/5' % a), (a, []))
+    def test_list_not_usable(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(d + '/latin.csv', 'wb') as f: f.write(b'sku,gtin,file\n\xff\xfe,1,x.png\n')
+            for p in ('/none.csv', '/latin.csv', ''):
+                r = subprocess.run([sys.executable, C.__file__, d + p], capture_output=True, text=True)
+                self.assertEqual((r.returncode, 'Traceback' in r.stderr), (2, False), p)
     def test_old_key(self): self.t_(A, A, ['https://example.com/gtin/' + A.zfill(14)], ['alphabetic_key_removed_from_standard'])
 
     def test_check_digit(self):

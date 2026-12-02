@@ -42,6 +42,9 @@ def parse_link(text):
         return None, out + ['gtin_not_digits']
     i = good[0]
     g = seg[i + 1]
+    # After the GTIN the path is key/value pairs. A second GTIN key makes the link ambiguous.
+    if any(k in ('01', 'gtin') for k in seg[i + 2::2]):
+        return None, out + ['gtin_key_repeated']
     if seg[i] == 'gtin':
         out.append('alphabetic_key_removed_from_standard')
     if len(g) != 14:
@@ -104,8 +107,12 @@ def main(argv):
         print('zbarimg not found (package zbar or zbar-tools)', file=sys.stderr)
         return 2
     base, bad, seen = os.path.dirname(os.path.abspath(argv[1])), 0, {}
-    with open(argv[1], newline='', encoding='utf-8-sig') as f:
-        rows = list(csv.DictReader(f))
+    try:
+        with open(argv[1], newline='', encoding='utf-8-sig') as f:
+            rows = list(csv.DictReader(f))
+    except (OSError, UnicodeDecodeError, csv.Error) as e:
+        print('list not usable: %s' % e, file=sys.stderr)
+        return 2
     if not rows or not {'sku', 'gtin', 'file'} <= set(rows[0]):
         print('list needs the columns sku,gtin,file and at least one row', file=sys.stderr)
         return 2

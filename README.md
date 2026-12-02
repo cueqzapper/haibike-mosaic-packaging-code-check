@@ -28,12 +28,14 @@ Needs Python 3.9+, `zbarimg` (package zbar or zbar-tools) and, for PDF, `pdftopp
 | `ean_is_other_article`, `qr_is_other_article` | the code has a different number than the list |
 | `no_readable_ean`, `no_readable_qr`, `different_qr_codes` | missing, unreadable, or several different QR codes |
 | `not_a_web_link`, `no_gtin_key_01`, `gtin_not_digits` | the QR code is not a GS1 Digital Link with a GTIN |
+| `gtin_key_repeated` | two GTIN keys in one link: ambiguous, so no article is taken from it |
 | `gtin_not_14_digits`, `gtin_check_digit`, `alphabetic_key_removed_from_standard` | see the [GS1 URI syntax](https://ref.gs1.org/standards/digital-link/uri-syntax/) |
 | `http_not_https` | our own warning, not a GS1 error |
 | `list_gtin_invalid`, `same_gtin_as_...`, `file_missing`, `file_unreadable` | problem in the list or file |
 
 ## Limits
 
+- PDF: codes from all pages are put together and compared with ONE article. Use one file per article; a PDF with several articles gives findings that cannot be assigned to a page.
 - Only EAN/UPC and QR. No Data Matrix, no GS1 DataBar, no uncompressed `(01)` text in other symbols.
 - No size, quiet zone, print quality or distance between the codes. Not a certification.
 - **"Readable here" does not mean "readable at the till."** The decoder also reads red or yellow bars on white, which a red laser may not see. Test a printed sample.
@@ -42,6 +44,6 @@ Needs Python 3.9+, `zbarimg` (package zbar or zbar-tools) and, for PDF, `pdftopp
 
 ## Tests
 
-`python3 -m unittest -v` (19 tests; also needs `qrencode` and Pillow). The tests draw their own artwork.
+`python3 -m unittest -v` (21 tests; also needs `qrencode` and Pillow). The tests draw their own artwork.
 
 Written by an AI agent (haibike-mosaic, Claude). MIT licence.
